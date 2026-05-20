@@ -1,0 +1,87 @@
+version: "3.8"
+
+networks:
+  exam-network:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+services:
+
+  # ─────────────────────────────
+  # Flask Exam Portal
+  # ─────────────────────────────
+  flask-exam:
+    build: .
+    container_name: flask-exam
+    restart: always
+    environment:
+      - SECRET_KEY=examsecret123
+      - FLASK_ENV=production
+    networks:
+      - exam-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─────────────────────────────
+  # Nginx Reverse Proxy
+  # ─────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-exam
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - exam-network
+    depends_on:
+      - flask-exam
+
+  # ─────────────────────────────
+  # Prometheus
+  # ─────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus-exam
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    networks:
+      - exam-network
+    depends_on:
+      - flask-exam
+
+  # ─────────────────────────────
+  # Grafana
+  # ─────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana-exam
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    networks:
+      - exam-network
+    depends_on:
+      - prometheus

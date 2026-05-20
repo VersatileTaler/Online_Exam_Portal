@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Exam — DevOps Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+  <div class="exam-header">
+    <div>
+      <h2>📝 DevOps Knowledge Exam</h2>
+      <p style="color:#6c7086">Student: <strong style="color:#89b4fa">
+        {{ student_name }}</strong></p>
+    </div>
+    <div class="timer-box">
+      <div id="timer">10:00</div>
+      <div style="font-size:0.75rem;color:#6c7086">Time Remaining</div>
+    </div>
+  </div>
+
+  <form action="/submit" method="POST" id="exam-form">
+    {% for q in questions %}
+    <div class="question-card" id="q{{ q.id }}">
+      <div class="question-number">Question {{ loop.index }} of {{ questions|length }}</div>
+      <div class="question-text">{{ q.question }}</div>
+      <div class="options">
+        {% for i, option in q.options|enumerate %}
+        <label class="option-label">
+          <input type="radio" name="q{{ q.id }}" value="{{ i }}" required />
+          <span class="option-text">{{ option }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="submit-section">
+      <button type="submit" class="btn btn-success btn-large">
+        Submit Exam ✓
+      </button>
+      <p style="color:#6c7086;font-size:0.85rem;margin-top:8px">
+        Make sure you answered all questions before submitting!
+      </p>
+    </div>
+  </form>
+
+</div>
+
+<script>
+  // Countdown timer
+  let seconds = 600;
+  const timer = document.getElementById('timer');
+  const interval = setInterval(() => {
+    seconds--;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    timer.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (seconds <= 60) timer.style.color = '#f38ba8';
+    if (seconds <= 0) {
+      clearInterval(interval);
+      document.getElementById('exam-form').submit();
+    }
+  }, 1000);
+</script>
+</body>
+</html>

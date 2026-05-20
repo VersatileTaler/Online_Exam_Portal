@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Result — DevOps Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+  <div class="result-hero">
+    <div class="result-grade grade-{{ submission.grade|replace('+','plus') }}">
+      {{ submission.grade }}
+    </div>
+    <h1>{{ submission.name }}</h1>
+    <div class="result-score">
+      {{ submission.score }} / {{ submission.total }}
+      <span>({{ submission.score_pct }}%)</span>
+    </div>
+    <div class="result-meta">
+      <span>⏱️ {{ submission.duration }}s</span>
+      <span>📅 {{ submission.timestamp }}</span>
+    </div>
+  </div>
+
+  <!-- Score Bar -->
+  <div class="card">
+    <div class="score-bar-label">
+      <span>Score</span>
+      <span>{{ submission.score_pct }}%</span>
+    </div>
+    <div class="score-bar-track">
+      <div class="score-bar-fill"
+           style="width:{{ submission.score_pct }}%"></div>
+    </div>
+  </div>
+
+  <!-- Answer Review -->
+  <div class="card">
+    <h2>📋 Answer Review</h2>
+    {% for q in questions %}
+    <div class="review-item
+      {% if submission.answers.get(q.id) == q.answer %}correct
+      {% else %}incorrect{% endif %}">
+      <div class="review-q">
+        <span class="review-icon">
+          {% if submission.answers.get(q.id) == q.answer %}✅{% else %}❌{% endif %}
+        </span>
+        Q{{ loop.index }}: {{ q.question }}
+      </div>
+      <div class="review-answers">
+        <div class="your-answer">
+          Your answer: {{ q.options[submission.answers.get(q.id, -1)]
+            if submission.answers.get(q.id) is not none
+            else 'Not answered' }}
+        </div>
+        {% if submission.answers.get(q.id) != q.answer %}
+        <div class="correct-answer">
+          Correct answer: {{ q.options[q.answer] }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="text-align:center;margin:20px 0">
+    <a href="/" class="btn btn-primary">← Back to Home</a>
+  </div>
+
+</div>
+</body>
+</html>

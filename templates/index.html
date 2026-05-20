@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DevOps Exam Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <h1>📝 DevOps Exam Portal</h1>
+    <p class="subtitle">Test your DevOps knowledge — Jenkins + Prometheus + Grafana</p>
+  </div>
+
+  <!-- Start Exam Card -->
+  <div class="card">
+    <h2>Start New Exam</h2>
+    <form action="/start" method="POST">
+      <div class="form-row">
+        <input type="text" name="name"
+               placeholder="Enter your full name..."
+               required maxlength="50" />
+        <button type="submit" class="btn btn-primary">
+          Start Exam →
+        </button>
+      </div>
+    </form>
+    <div class="exam-info">
+      <span>📋 {{ total_questions }} Questions</span>
+      <span>⏱️ 10 Minutes</span>
+      <span>🎯 Multiple Choice</span>
+      <span>📊 Instant Results</span>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">{{ submissions|length }}</div>
+      <div class="stat-label">Total Attempts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">
+        {% if submissions %}
+          {{ "%.1f"|format(submissions|map(attribute='score_pct')|list|sum / submissions|length) }}%
+        {% else %}0%{% endif %}
+      </div>
+      <div class="stat-label">Average Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">
+        {% if submissions %}
+          {{ submissions|selectattr('grade','equalto','A+')|list|length +
+             submissions|selectattr('grade','equalto','A')|list|length }}
+        {% else %}0{% endif %}
+      </div>
+      <div class="stat-label">A Grade Students</div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  {% if top_scores %}
+  <div class="card">
+    <h2>🏆 Top Scores</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Name</th>
+          <th>Score</th>
+          <th>Grade</th>
+          <th>Time</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in top_scores %}
+        <tr>
+          <td>
+            {% if loop.index == 1 %}🥇
+            {% elif loop.index == 2 %}🥈
+            {% elif loop.index == 3 %}🥉
+            {% else %}{{ loop.index }}{% endif %}
+          </td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.score }}/{{ s.total }}</td>
+          <td><span class="grade grade-{{ s.grade|replace('+','plus') }}">
+            {{ s.grade }}</span></td>
+          <td>{{ s.timestamp }}</td>
+          <td>{{ s.duration }}s</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Monitor Links -->
+  <div class="monitor-bar">
+    <span>Monitoring:</span>
+    <a href="http://localhost:9090" target="_blank">Prometheus</a>
+    <a href="http://localhost:3000" target="_blank">Grafana</a>
+    <a href="/metrics" target="_blank">Metrics</a>
+    <a href="/health" target="_blank">Health</a>
+  </div>
+
+</div>
+</body>
+</html>
